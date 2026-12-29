@@ -210,7 +210,7 @@ io.on('connection', sock => {
     comeca(sala, ids, chars);
   });
   sock.on('lobby', () => { if (anfitriao() && sala.fase === 'fim') paraSala(sala); });
-  sock.on('tecla', (a, on) => { const i = vaga(); if (i >= 0 && ['left', 'right', 'up', 'down', 'weak', 'strong', 'block', 'special', 'taunt'].includes(a)) sala.luta.motor.tecla(i, a, on ? 1 : 0); });
+  sock.on('tecla', (a, on) => { const i = vaga(); if (i >= 0 && ['left', 'right', 'up', 'down', 'weak', 'strong', 'block', 'special', 'taunt', 'zf', 'zb', 'dodge'].includes(a)) sala.luta.motor.tecla(i, a, on ? 1 : 0); });
   sock.on('especial', n => { const i = vaga(); if (i >= 0 && Number.isInteger(n)) sala.luta.motor.especial(i, n); });
   sock.on('ping?', cb => typeof cb === 'function' && cb());
   sock.on('sair', sai);
