@@ -51,12 +51,13 @@ function criaMotor() {
         else simula(dt);
         for(const p of fx)scene.remove(p.p);fx=[];shake=0},
       tecla(i,a,on){if(mode=='fight')tecla(F[i],a,on)},
+      mira(i,a){if(F[i])F[i].cy=a},
       especial(i,n){const f=F[i];if(mode=='fight'&&KIT[f.k][n]&&['idle','walk','crouch','block'].includes(f.st))gemasSp(f,n)},
       solta(){F.forEach(f=>f.keys={})},
       acabou(){return mode=='over'&&F.some(f=>f.wins>=2)},
       estado(){const s={m:mode,msg:$('#msg').textContent,cb:$('#cb').textContent,tl:Math.max(0,Math.ceil(tl)),ev:EV,
         S:shots.map(q=>(q.id||(q.id=++seq),[q.id,F.indexOf(q.f),q.type,q.el||0,num(q.g.position.x),num(q.g.position.y),num(q.g.position.z),num(q.g.rotation.z)])),
-        F:F.map((f,i)=>({x:num(f.x),y:num(f.y||0),z:num(f.z),hp:num(f.hp),en:num(f.en),st:f.st,a:f.a,done:f.done,fo:num(f.follow||0),su:num(f.sujo||0),kid:f.kid,w:f.wins,t:num(f.t),
+        F:F.map((f,i)=>({ux:f.ux,uz:f.uz,lk:f.lock!==false,x:num(f.x),y:num(f.y||0),z:num(f.z),hp:num(f.hp),en:num(f.en),st:f.st,a:f.a,done:f.done,fo:num(f.follow||0),su:num(f.sujo||0),kid:f.kid,w:f.wins,t:num(f.t),
           dk:num(f.dk||0),di:num(f.disco||0),bf:num(f.buff||0),ac:num(f.acid||0),d:F[1-i].x>f.x?1:-1,p:f.pose.map(num),
           th:f.thor?[f.thor.st,num(f.thor.x),num(f.thor.t)]:null,
           dg:f.dogs?f.dogs.map(q=>[num(q.g.position.x),num(q.g.position.y),num(q.g.position.z),num(q.g.rotation.y),num(q.n.rotation.x)]):null,
@@ -210,7 +211,8 @@ io.on('connection', sock => {
     comeca(sala, ids, chars);
   });
   sock.on('lobby', () => { if (anfitriao() && sala.fase === 'fim') paraSala(sala); });
-  sock.on('tecla', (a, on) => { const i = vaga(); if (i >= 0 && ['left', 'right', 'up', 'down', 'weak', 'strong', 'block', 'special', 'taunt', 'zf', 'zb', 'dodge'].includes(a)) sala.luta.motor.tecla(i, a, on ? 1 : 0); });
+  sock.on('tecla', (a, on) => { const i = vaga(); if (i >= 0 && ['left', 'right', 'up', 'down', 'weak', 'strong', 'block', 'special', 'taunt', 'zf', 'zb', 'dodge', 'run', 'lock'].includes(a)) sala.luta.motor.tecla(i, a, on ? 1 : 0); });
+  sock.on('mira', a => { const i = vaga(); if (i >= 0 && Number.isFinite(a)) sala.luta.motor.mira(i, a); });
   sock.on('especial', n => { const i = vaga(); if (i >= 0 && Number.isInteger(n)) sala.luta.motor.especial(i, n); });
   sock.on('ping?', cb => typeof cb === 'function' && cb());
   sock.on('sair', sai);
